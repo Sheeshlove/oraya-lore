@@ -1,0 +1,343 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Монастырь Всемудрого</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: schematic cave map on the left, a ledger-style encounter card on the right; stacks on phones. */
+:root{
+  --bg:#eef0ec; --surface:#f8f9f6; --ink:#1d2523; --muted:#5b6662; --line:#c9cfca;
+  --stone:#dfe3de; --stone-edge:#b9c0ba;
+  --water:#7fb3ad; --water-deep:#5d9a93; --water-ink:#1f5550;
+  --voice:#7a5ea8; --voice-soft:#e7e0f2; --waterlaw:#2e8178; --waterlaw-soft:#dbeeeb; --surf:#9a7a3e; --surf-soft:#f1e9d8;
+  --d-none:#9aa39f; --d-talk:#4f78b8; --d-trap:#c79a2a; --d-easy:#4f9a5c; --d-medium:#c3a21d; --d-hard:#d2722b; --d-deadly:#c0392b;
+  --sel:#1d2523;
+  --display:"Forum","Cormorant Garamond",Georgia,serif;
+  --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a19; --surface:#1b2321; --ink:#e3e8e4; --muted:#9aa6a1; --line:#33403c;
+  --stone:#25302d; --stone-edge:#3a4743;
+  --water:#2c5a56; --water-deep:#357069; --water-ink:#a9dcd5;
+  --voice:#b59ae0; --voice-soft:#2e2640; --waterlaw:#5cc0b3; --waterlaw-soft:#183330; --surf:#d1ad66; --surf-soft:#33291a;
+  --d-none:#6f7b77; --d-talk:#7aa3e0; --d-trap:#e0b54a; --d-easy:#6cc07a; --d-medium:#dcc142; --d-hard:#ee9150; --d-deadly:#ec6a5c;
+  --sel:#f2f5f3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a19; --surface:#1b2321; --ink:#e3e8e4; --muted:#9aa6a1; --line:#33403c;
+  --stone:#25302d; --stone-edge:#3a4743;
+  --water:#2c5a56; --water-deep:#357069; --water-ink:#a9dcd5;
+  --voice:#b59ae0; --voice-soft:#2e2640; --waterlaw:#5cc0b3; --waterlaw-soft:#183330; --surf:#d1ad66; --surf-soft:#33291a;
+  --d-none:#6f7b77; --d-talk:#7aa3e0; --d-trap:#e0b54a; --d-easy:#6cc07a; --d-medium:#dcc142; --d-hard:#ee9150; --d-deadly:#ec6a5c;
+  --sel:#f2f5f3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1280px;margin:0 auto;display:grid;gap:16px}
+header h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.chip{font:500 14px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.zone:focus-visible{outline:2px solid var(--voice);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+@media (max-width:920px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+svg{display:block;width:100%;height:auto}
+.zone{cursor:pointer}
+.zone .ring{stroke-width:5}
+.zone .core{stroke:none}
+.zone text{font-family:var(--mono);font-size:22px;font-weight:500;fill:#fff;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px}
+.zone.dim{opacity:.22}
+.zone.sel .halo{stroke:var(--sel);stroke-width:4;fill:none}
+.zone .halo{stroke:transparent}
+.edge{stroke:var(--stone-edge);stroke-width:6;stroke-linecap:round;fill:none}
+.edge.water{stroke:var(--water-deep);stroke-dasharray:2 10;stroke-width:5}
+.edge.path{stroke:var(--surf);stroke-dasharray:14 10;stroke-width:4}
+.lab{font-family:var(--body);font-size:20px;fill:var(--muted)}
+.lab.big{font-family:var(--display);font-size:30px;fill:var(--ink)}
+.lab.water{fill:var(--water-ink);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted);padding:8px 4px 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ringdot{width:14px;height:14px;border-radius:50%;display:inline-block;border:3px solid;background:transparent}
+aside.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0;position:sticky;top:max(16px,env(safe-area-inset-top,0px))}
+@media (max-width:920px){aside.card{position:static}}
+.card h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.badge{font:500 13px var(--mono);border-radius:6px;padding:2px 8px;border:1px solid}
+.sec{margin-top:14px}
+.sec h3{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.sec ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.sec p{margin:0}
+.who{display:grid;gap:4px}
+.who div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:3px}
+.who b{font-weight:500}
+.who .xp{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.thread{border-left:3px solid var(--voice);padding:4px 0 4px 10px;margin-top:6px}
+.thread b{font-weight:700}
+.tip{background:var(--bg);border-radius:8px;padding:8px 10px;font-size:15px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.nav button{flex:1}
+.foot{font-size:13px;color:var(--muted);max-width:80ch}
+@media (prefers-reduced-motion:no-preference){.zone{transition:opacity .2s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Нити · крипта Аэмилея · Карта 4 книги, с. 89</div>
+    <h1>Монастырь Всемудрого</h1>
+    <p>Нажмите на точку, чтобы увидеть, кто там, что происходит и насколько это опасно для Гусей 6–7-го уровня (сложность считается как для 8-го).</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Подсветить нить">
+    <span class="lbl">Нить</span>
+    <button class="chip" data-f="all" aria-pressed="true">Все</button>
+    <button class="chip" data-f="Эреб" aria-pressed="false">Эреб</button>
+    <button class="chip" data-f="Дафна" aria-pressed="false">Дафна</button>
+    <button class="chip" data-f="Сильвер" aria-pressed="false">Сильвер</button>
+    <button class="chip" data-f="Гриф" aria-pressed="false">Гриф</button>
+    <button class="chip" data-f="Ник" aria-pressed="false">Ник</button>
+    <button class="chip" data-f="fight" aria-pressed="false">Только бои</button>
+  </div>
+
+  <div class="main">
+    <div class="mapbox">
+      <svg id="map" viewBox="0 0 1080 1440" role="img" aria-label="Схема пещер монастыря Всемудрого"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="card" id="card" aria-live="polite"></aside>
+  </div>
+
+  <p class="foot">Схема повторяет расположение зон и ходов Карты 4 «Извилистые Пещеры» приблизительно. Точные размеры пещер, растяжки и уступы смотрите в книге. Руины монастыря (М1–М3) в книге отсутствуют, они добавлены модулем «Два хозяина». Опыт указан с множителем за количество; ориентир для четырёх персонажей 8-го уровня: легко ≈1800, средне ≈3600, тяжело ≈5600, смертельно ≈8400.</p>
+</div>
+
+<script>
+const D = {
+  none:{t:"Без боя",c:"--d-none"}, talk:{t:"Переговоры",c:"--d-talk"}, trap:{t:"Ловушка",c:"--d-trap"},
+  easy:{t:"Легко",c:"--d-easy"}, medium:{t:"Средне",c:"--d-medium"}, hard:{t:"Тяжело",c:"--d-hard"}, deadly:{t:"Смертельно",c:"--d-deadly"}
+};
+const L = {
+  surface:{t:"Поверхность",c:"--surf",s:"--surf-soft"},
+  voice:{t:"Второй голос",c:"--voice",s:"--voice-soft"},
+  water:{t:"Вода памяти",c:"--waterlaw",s:"--waterlaw-soft"}
+};
+const Z = [
+ {id:"М1",x:470,y:95,law:"surface",d:"talk",name:"Двор и лагерь раскопщиков",
+  who:[["Рабочие-люди",10,"—"],["Дроу, охрана",2,"—"]],
+  what:["Палатки Церкви, склад, кухня, лебёдка над провалом.","Сюда приходит обоз: вход «как возчики» начинается здесь.","Церковь запоминает Гусей в лицо."],
+  th:[["Ник","Жрецы рядом. Ник держится в тени и уходит вниз первым."]]},
+ {id:"М2",x:300,y:95,law:"surface",d:"none",name:"Келья реликвий",
+  who:[],
+  what:["Таблички монахов: последняя запись четыре тысячи лет назад: «Сегодня он сказал, что расчёт почти закончен. С тех пор он не сказал ни слова».","Пустая ниша в форме банки: отсюда унесли Сомнение.","Заколоченная ниша: сухой венок и записка «Тому, кем он был. От сестры»."],
+  tip:"Записку оставила сестра Аэмилея. Отдайте её Сомнению (11b): оно узнаёт почерк, рассказывает о сестре и начинает доверять Гусям (преимущество на Убеждение в финале).",th:[]},
+ {id:"М3",x:275,y:205,law:"surface",d:"none",name:"Главный провал",
+  who:[],
+  what:["Лебёдка и верёвочная лестница вниз, в туннель книги «На Уровень 3».","Ведёт в грибной лес (1). Путь обоза."],th:[]},
+
+ {id:"1",x:290,y:385,law:"voice",d:"none",name:"Грибной лес (сад послушников)",
+  who:[],
+  what:["Ряды грибов, высаженные монахами, давно заросли.","Здесь у каждого появляется Второй голос: дайте игрокам минуту, чтобы его озвучить.","Следы босого эттина (Выживание Сл 10)."],
+  th:[["Эреб","Вместо голоса слышно чужое дыхание. Это присутствие Шепчущего, который готовит тело Эреба для себя. Игрокам не объяснять до подтверждений (7, 16b, 16a)."],["Сильвер","Его голос звучит как Дурашик. Первый позыв маски."],["Ник","У Ника голоса нет: крипта даёт голос только живым. Если спросят, уходит от ответа: «Наверное, я давно всё решил»."]]},
+ {id:"2",x:160,y:365,law:"voice",d:"talk",name:"Бал и Бол",
+  who:[["Эттин",1,"1100"]],
+  what:["Две головы, которые ладят: живое опровержение проповеди Аэмилея.","Пропустит за 50 зм блестяшками, расскажет о соседях.","Боятся «голого эльфа на острове»: монахи когда-то пытались отрезать одну из голов."],
+  tip:"Совет тем, кого мучает голос: «Не пытайся его заткнуть. Договорись с ним, как мы».",th:[["Гриф","Хорошее место для тёплой сцены: эттин понимает, каково жить с тем, что в тебе «не так»."]]},
+ {id:"3",x:385,y:385,law:"voice",d:"easy",name:"Сверху смерть",
+  who:[["Пронзатели",8,"падают по одному"]],
+  what:["Падает один пронзатель на первого со светом.","Выживание 20+: следы багбиров, тролля и крюкастого ужаса."],th:[]},
+ {id:"4",x:425,y:270,law:"voice",d:"talk",name:"Алхимик",
+  who:[["Зелёный слаад в облике человека",1,"3900"]],
+  what:["Меняет зелья (понимания, бдительного отдыха) на грибы и снаряжение.","Ищет камень управления: он в голове-фонаре Клаабу (21а).","Его Второй голос говорит на языке Лимбо, и он этого стесняется."],th:[]},
+ {id:"5",x:270,y:525,law:"voice",d:"deadly",name:"Кладовая Ясности",
+  who:[["Ксорны",3,"10 800"]],
+  what:["Сорок кристаллов: в каждом то, что Всемудрый отрезал у кого-то. Возьми в руку — услышишь голос.","Ксорны едят кристаллы. Когда Гуси входят, один пробует на вкус кристалл Виктории: действовать в первом раунде.","Опись у ниши: Викторию увезли в Хеленфорт.","Если кто-то принял Ясность, здесь появляется его кристалл."],
+  tip:"Оставьте двух ксорнов (≈5400, тяжело). Уходят в стену на половине хитов, их можно подкупить камнями.",
+  th:[["Дафна","Кристалл с любовью Виктории: «Д. Прости, что не дождалась платья». Опись: Викторию увезли в «Город на колодце», то есть в Хеленфорт, читать руны древних."],["Сильвер","Позыв: поменять кристаллы местами «в шутку»."]]},
+ {id:"6",x:490,y:425,law:"voice",d:"hard",name:"Путы верёвочников",
+  who:[["Верёвочники",2,"5400"]],
+  what:["Засада среди сталагмитов.","В желудке у каждого 1к4 камня по 100 зм, по пещере 32 мм и 11 см."],th:[]},
+ {id:"7",x:630,y:325,law:"voice",d:"talk",name:"Приют безумной учёной",
+  who:[["Ирлен Вейс, маг",1,"—"],["Квазит-жаба «Тиха»",1,"—"]],
+  what:["Учёная Анненшафта при раскопках, сошла с ума от Второго голоса. Квазит врёт ей, чтобы она не ушла.","Исцелить: высшее восстановление — или Ясность Всемудрого.","Награда: верёвка лазания, книга заклинаний."],
+  th:[["Эреб","Подтверждение 1: «Мы ставили на нём опыты, но память не трогали. Он терял её и до нас: её стирает что-то извне»."]]},
+ {id:"8",x:790,y:490,law:"voice",d:"none",name:"Перекрёсток",who:[],what:["Неровный пол: труднопроходимая местность. Ничего ценного."],th:[]},
+ {id:"9",x:950,y:275,law:"voice",d:"trap",name:"Растяжки",
+  who:[],what:["Паутинные растяжки, 50% шанс сорвать: камнепад, Ловкость Сл 14, 1к10.","Заметить Сл 17, обезвредить Сл 12.","Сюда выходят штольни Лопе. Шум будит драуков в 10."],th:[]},
+ {id:"10",x:935,y:385,law:"voice",d:"deadly",name:"Логово драуков",
+  who:[["Драуки",2,"4600"],["Гигантские пауки",5,"1000"]],
+  what:["Драуки — бывшие раскопщики, согласившиеся на Ясность. Мелит считает их пропавшими.","Арка без врат: шесть статуэток, все без голов."],
+  tip:"Всего ≈14 000. Оставьте одного драука и трёх пауков (≈5800, тяжело).",th:[]},
+ {id:"11a",x:845,y:600,law:"voice",d:"talk",name:"Лагерь Церкви",
+  who:[["Дроу",2,"—"],["Элитная воительница-дроу",1,"—"]],
+  what:["Охрана на скале, припасы, котёл.","Мелом на камне: «Не спорить с собой вслух на посту».","При враждебности свист зовёт подмогу из 11b, 11c, а потом квагготов."],th:[]},
+ {id:"11b",x:960,y:540,law:"voice",d:"talk",name:"Палатка Мелит",
+  who:[["Мелит Авриндар, жрица",1,"—"],["Тирза, маг-дроу",1,"—"]],
+  what:["Банка с Сомнением под тканью. Сомнение говорит само с собой.","Сундук Мелит: 500 зм. Книга Тирзы с черновиками доносов («Хронист»).","Мелит обещает плот за помощь против аболета или жреца куо-тоа."],
+  th:[["Ник","Если Мелит наложит обнаружение добра и зла рядом с Ником — она знает. И молчит."],["Сильвер","Позыв рядом с Сомнением: подсунуть Мелит записку."],["Эреб","Сомнение: «Ты тоже что-то теряешь, да? Память? Её у тебя забирают понемногу?»"]]},
+ {id:"11c",x:985,y:640,law:"voice",d:"talk",name:"Отдых дроу",
+  who:[["Дроу",2,"—"],["Элитная воительница-дроу",1,"—"]],
+  what:["Шесть тюфяков. Арка без врат, на ней вырезаны падающие слёзы."],th:[]},
+ {id:"12a",x:650,y:650,law:"voice",d:"hard",name:"Дроу-часовые",
+  who:[["Элитные воины-дроу",2,"5400"]],
+  what:["Стреляют летучих мышей с карниза. В переговоры не идут.","Отступают под тьмой в 8, затем в 11а."],th:[]},
+ {id:"12b",x:755,y:725,law:"voice",d:"deadly",name:"Мост и квагготы",
+  who:[["Квагготы",8,"9000"]],
+  what:["Расселина 20 фт, мост из ножки зархвуда: Акробатика Сл 10.","Квагготы живут на уступах, служат Церкви носильщиками."],
+  tip:"Оставьте четырёх (≈3600, средне).",th:[]},
+ {id:"13",x:920,y:810,law:"voice",d:"medium",name:"Роща зархвуда",
+  who:[["Пробуждённые зархвуды",4,"≈3600"],["Ползающий падальщик",1,"450"]],
+  what:["Падальщик ест труп дуэргара: трогать не надо.","Хижина друида (Сл 15): два зелья лечения. Ограбишь — деревья нападут.","Хорошее место, чтобы перевести дух."],th:[]},
+ {id:"14",x:815,y:955,law:"voice",d:"easy",name:"Плоты",
+  who:[["Тёмные мантии",2,"≈400"]],
+  what:["Два плота дроу на шесть человек и шесты.","Отсюда видно остров. Граница законов: дальше на юг голос стихает, слышна вода."],
+  th:[["Ник","Встаёт в самую середину плота и не смотрит на воду."]]},
+
+ {id:"15",x:835,y:1075,law:"water",d:"deadly",name:"Скользкий склон",
+  who:[["Проекция Иллуна",1,"—"],["Чуули",3,"—"],["Троглодиты",18,"—"]],
+  what:["Аболет приглашает выпить воды из озера: «Выпейте. Вы увидите то, что помним мы».","Если Гуси лезут к острову силой — засада с двух сторон."],
+  tip:"Засада — давление, а не обязательный бой: далеко за смертельным.",th:[]},
+ {id:"16a",x:630,y:890,law:"water",d:"hard",name:"Остров Всемудрого",
+  who:[["Всемудрый (улитарид)",1,"5000"],["Чууль",1,"—"]],
+  what:["Иссохший эльф в сетях, череп открыт. Отвечает на любой вопрос — за ответ.","Камни острова — расчёт, который ищет Церковь. Час переписывать, час понимать (Сл 15).","Подношения: 3300 мм, 670 см, 350 зм, эльфийский сапог.","Место финала: судьба Всемудрого, Сомнения и расчёта."],
+  tip:"С банкой Сомнения ближе 10 фт он колеблется: помеха на все атаки и заклинания.",
+  th:[["Эреб","Подтверждение 3: «Ты подходишь. Твою память стирают, чтобы бог мог войти в твоё тело, и это почти закончено. Не сопротивляйся». Здесь же финальная сцена двух хозяев."],["Сильвер","«В моём расчёте есть одна запись о смехе, который откололся от бога при богоубийстве. Я не могу предсказать, что он сделает». Подтверждение, что маска связана с осколком Думмфеля."]]},
+ {id:"16b",x:575,y:1010,law:"water",d:"deadly",name:"Озеро аболета",
+  who:[["Иллун, аболет",1,"5900"],["Чуули",2,"2200"]],
+  what:["Вода памяти: видения и Связь, спасбросок Мудрости Сл 14.","Иллун помнит мир до богов. Хочет расчёт и Эреба.","Если охрана убита, зовёт ещё двух чуулей из 17 и уходит в 16с."],
+  tip:"≈16 200 с множителем: только переговоры.",
+  th:[["Гриф","«Мы помним таких, как ты. Они жили здесь, когда у народов ещё не было имён». Дальше аболет говорить отказывается. Намёк на происхождение крови Грифа, решение отложено."],["Эреб","Подтверждение 2: «Из твоей памяти каждый день пропадает кусок, и это делаешь не ты». Предложение: «Отдай нам память, мы будем хранить её за тебя»."],["Ник","Телепатически, только Нику: «Я знаю, кто ты. Им сказать?»"]]},
+ {id:"16c",x:505,y:1100,law:"water",d:"easy",name:"Сокровищница",
+  who:[["Порабощённые куо-тоа",2,"—"],["Куо-тоа кнут",1,"—"]],
+  what:["Проход только под водой из 16b.","600 зм, кубок, кувшин, браслет с тремя перидотами (по 500 зм), свиток магического оружия.","Кристалл Ясности, украденный аболетом: страх одного из монахов."],th:[]},
+ {id:"17",x:405,y:1080,law:"water",d:"medium",name:"Чуули и кирка",
+  who:[["Чуули",2,"3300"]],
+  what:["Вода по пояс, мутная. После боя — проекция аболета.","Ржавая кирка в стене: Сила Сл 13, ничего особенного."],th:[]},
+ {id:"18",x:418,y:968,law:"water",d:"none",name:"Лодка серых",
+  who:[],
+  what:["Гребная лодка, дно пробито нарочно.","Под банкой: лента светлых волос и обрывок серой ткани, гладкой, как кожа, но без пор."],
+  th:[["Дафна","Узнаёт ленту Виктории."]]},
+ {id:"19",x:395,y:1222,law:"water",d:"none",name:"Пляж",who:[],what:["Дохлые крабы и рыба, две сети куо-тоа.","Отсюда серые на лодке поднялись к озеру."],th:[]},
+ {id:"20",x:455,y:695,law:"water",d:"talk",name:"Убежище куо-тоа",
+  who:[["Куо-тоа кнуты",2,"—"],["Куо-тоа",20,"—"],["Молодь",10,"небоевые"]],
+  what:["Потомки монахов, отравлены рыбой: дерутся только защищаясь.","На стенах иконы: бог с открытой головой и рыбы на коленях.","Еда или помощь — и кнуты отведут к Нулгалупу."],th:[]},
+ {id:"21a",x:370,y:762,law:"water",d:"hard",name:"Создающий бога",
+  who:[["Нулгалуп, верховный жрец",1,"2300"],["Куо-тоа кнуты",2,"400"]],
+  what:["Клаабу собран из безголовой статуи Аэмилея. Голова — ржавый фонарь с камнем слаада.","Надпись на постаменте: «Второй, кто отрезал часть себя, чтобы бог мог войти в его тело. Бог войти не смог. Первый отрезал сердце. Третий ушёл на север».","Хочет голову одного из героев. Или банку с Сомнением."],
+  tip:"≈5400 с множителем. Если вставить Сомнение — у куо-тоа появится сомневающийся бог.",th:[]},
+ {id:"21b",x:350,y:838,law:"water",d:"medium",name:"Бойня куо-тоа",
+  who:[["Отравленные куо-тоа",4,"≈800"]],
+  what:["Режут мёртвого чууля и едят своего.","Вонь троглодитов: Телосложение Сл 12 каждый ход."],th:[]},
+ {id:"22",x:180,y:985,law:"water",d:"deadly",name:"Крюкастые ужасы",
+  who:[["Крюкастые ужасы",7,"12 250"]],
+  what:["Щёлкают из теней. Группу со светом не трогают.","Рядом выходит водовод Кресенсио."],
+  tip:"Бой только если Гуси идут без света или по одному.",th:[]},
+ {id:"23",x:210,y:1120,law:"water",d:"easy",name:"Кладовая ужасов",
+  who:[["Крюкастый ужас в засаде",1,"700"]],
+  what:["Кости троглодитов и куо-тоа.","Курительная трубка монстров."],th:[]},
+ {id:"24a",x:330,y:1300,law:"water",d:"easy",name:"Часовые и кострище серых",
+  who:[["Порабощённые троглодиты",3,"1200"]],
+  what:["Старое кострище: серые ночевали здесь год назад.","В пепле пуговица с рыбьим гербом Батаки.","Тайная тропа серых на юго-запад, Церковь о ней не знает."],
+  th:[["Дафна","След пути, которым увезли Викторию."]]},
+ {id:"24b",x:440,y:1322,law:"water",d:"none",name:"Кости куо-тоа",who:[],what:["Обглоданные кости четырёх куо-тоа."],th:[]},
+ {id:"24c",x:540,y:1292,law:"water",d:"hard",name:"Лежбище троглодитов",
+  who:[["Порабощённые троглодиты",12,"≈7200"]],
+  what:["Рисунки: куо-тоа молятся существу на острове.","Ранены — спасбросок Мудрости Сл 14, чтобы вырваться из-под аболета и сбежать."],th:[]},
+ {id:"24d",x:640,y:1292,law:"water",d:"none",name:"Заброшенный питомник",who:[],what:["Крошечные рыбьи кости. Пусто."],th:[]},
+ {id:"24e",x:728,y:1292,law:"water",d:"easy",name:"Часовые на востоке",
+  who:[["Порабощённые троглодиты",3,"1200"]],what:["Здесь шумнее всего: река рядом."],th:[]}
+];
+const EXITS = [
+ {x:1000,y:200,t:"Штольни Лопе",a:"end"},
+ {x:85,y:745,t:"Водовод Кресенсио",a:"start"},
+ {x:120,y:1365,t:"Тропа серых",a:"start"},
+ {x:905,y:1375,t:"Вниз по реке",a:"middle"}
+];
+const E = [
+ ["М2","М1"],["М1","М3"],["М3","1"],["1","2"],["1","3"],["3","4"],["1","5"],["3","6"],["6","7"],["7","9"],["9","10"],["7","8"],["6","8"],
+ ["8","11a"],["11a","11b"],["11a","11c"],["8","12a"],["12a","12b"],["12b","13"],["13","14"],["14","15"],
+ ["20","21a"],["21a","21b"],["21b","22"],["22","23"],["23","19"],["19","24a"],["24a","24b"],["24b","24c"],["24c","24d"],["24d","24e"],["17","18"]
+];
+const W = [["14","16a"],["12a","16b"],["15","16b"],["16b","16c"],["5","20"],["18","16b"],["19","18"]];
+const P = [[1000,200,"9"],[85,745,"22"],[120,1365,"24a"],[905,1375,"24e"]];
+
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("map");
+const byId=Object.fromEntries(Z.map(z=>[z.id,z]));
+const el=(n,a={},p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const css=v=>`var(${v})`;
+
+// surface band
+el("rect",{x:10,y:20,width:1060,height:150,rx:14,fill:css("--surf-soft"),stroke:css("--surf"),"stroke-width":2,"stroke-dasharray":"6 6"});
+el("text",{x:620,y:70,class:"lab big"}).textContent="Руины монастыря";
+el("text",{x:620,y:102,class:"lab"}).textContent="поверхность, Серебряные Жилы";
+// cave ground
+el("path",{d:"M60 250 Q300 220 560 240 Q850 200 1040 240 L1050 1400 Q600 1430 40 1400 Z",fill:css("--stone"),stroke:"none",opacity:.55});
+// river and lake
+el("path",{d:"M40 560 C200 540 380 600 560 590 C600 640 590 720 560 780 C470 860 400 900 380 1000 C360 1120 360 1190 470 1215 C640 1250 800 1300 920 1390",fill:"none",stroke:css("--water"),"stroke-width":46,"stroke-linecap":"round","stroke-linejoin":"round",opacity:.9});
+el("path",{d:"M470 820 C540 760 700 780 760 860 C820 960 760 1080 640 1120 C560 1150 480 1110 470 1040 C460 980 430 880 470 820 Z",fill:css("--water"),opacity:.95});
+el("text",{x:120,y:545,class:"lab water"}).textContent="река →";
+el("text",{x:660,y:1180,class:"lab water"}).textContent="озеро";
+// edges
+const g=el("g");
+E.forEach(([a,b])=>{const A=byId[a],B=byId[b];el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"edge"},g)});
+W.forEach(([a,b])=>{const A=byId[a],B=byId[b];el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"edge water"},g)});
+P.forEach(([x,y,b])=>{const B=byId[b];el("line",{x1:x,y1:y,x2:B.x,y2:B.y,class:"edge path"},g)});
+EXITS.forEach(e=>{el("circle",{cx:e.x,cy:e.y,r:8,fill:css("--surf")});const t=el("text",{x:e.x+(e.a==="end"?-14:e.a==="start"?14:0),y:e.y+(e.a==="middle"?34:-14),class:"lab","text-anchor":e.a});t.textContent=e.t});
+// zones
+const nodes={};
+Z.forEach(z=>{
+  const n=el("g",{class:"zone",tabindex:0,role:"button","aria-label":`${z.id}. ${z.name}`,"data-id":z.id});
+  el("circle",{cx:z.x,cy:z.y,r:38,class:"halo",fill:"none"},n);
+  el("circle",{cx:z.x,cy:z.y,r:29,class:"ring",fill:"none",stroke:css(L[z.law].c)},n);
+  el("circle",{cx:z.x,cy:z.y,r:24,class:"core",fill:css(D[z.d].c)},n);
+  const t=el("text",{x:z.x,y:z.y+8,"text-anchor":"middle"},n);t.textContent=z.id;
+  n.addEventListener("click",()=>show(z.id));
+  n.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();show(z.id)}});
+  nodes[z.id]=n;
+});
+// legend
+const lg=document.getElementById("legend");
+lg.innerHTML=Object.values(L).map(l=>`<span><i class="ringdot" style="border-color:var(${l.c})"></i>${l.t}</span>`).join("")+
+ Object.values(D).map(d=>`<span><i class="dot" style="background:var(${d.c})"></i>${d.t}</span>`).join("");
+
+const card=document.getElementById("card");
+const order=Z.map(z=>z.id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(id){
+  const z=byId[id]; if(!z) return;
+  Object.values(nodes).forEach(n=>n.classList.remove("sel")); nodes[id].classList.add("sel");
+  const l=L[z.law], d=D[z.d], i=order.indexOf(id);
+  card.innerHTML=`
+   <div class="eyebrow">Зона ${esc(z.id)}</div>
+   <h2>${esc(z.name)}</h2>
+   <div class="badges">
+     <span class="badge" style="color:var(${l.c});border-color:var(${l.c});background:var(${l.s})">${l.t}</span>
+     <span class="badge" style="color:var(${d.c});border-color:var(${d.c})">${d.t}</span>
+   </div>
+   ${z.who.length?`<div class="sec"><h3>Кто здесь</h3><div class="who">${z.who.map(w=>`<div><span><b>${esc(w[0])}</b>${w[1]>1?` × ${w[1]}`:""}</span><span class="xp">${esc(w[2])}${/^\d|≈/.test(w[2])?" оп":""}</span></div>`).join("")}</div></div>`:""}
+   <div class="sec"><h3>Что происходит</h3><ul>${z.what.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>
+   ${z.tip?`<div class="sec"><h3>Совет</h3><p class="tip">${esc(z.tip)}</p></div>`:""}
+   ${z.th&&z.th.length?`<div class="sec"><h3>Нити</h3>${z.th.map(t=>`<div class="thread"><b>${esc(t[0])}.</b> ${esc(t[1])}</div>`).join("")}</div>`:""}
+   <div class="nav"><button class="chip" id="prev">← ${esc(order[(i-1+order.length)%order.length])}</button><button class="chip" id="next">${esc(order[(i+1)%order.length])} →</button></div>`;
+  document.getElementById("prev").onclick=()=>show(order[(i-1+order.length)%order.length]);
+  document.getElementById("next").onclick=()=>show(order[(i+1)%order.length]);
+}
+// filters
+const fights=new Set(["easy","medium","hard","deadly"]);
+document.querySelectorAll(".controls .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".controls .chip").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true");
+  const f=b.dataset.f;
+  Z.forEach(z=>{
+    const on = f==="all" || (f==="fight" ? fights.has(z.d) : (z.th||[]).some(t=>t[0]===f));
+    nodes[z.id].classList.toggle("dim",!on);
+  });
+}));
+const start=(location.hash||"").replace("#z","");
+show(byId[start]?start:"16a");
+</script>
+
+</body></html>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта Хеленфорта</title>
+<meta name="claude:search" content="Интерактивный план вымышленного города Хеленфорт для настольной ролевой игры: кольцевые районы вокруг дворца на холме у морской бухты, стена с шестнадцатью аванпостами и бедный Ночной город за ней. Переключатель режимов для двух групп игроков и закрытая паролем вкладка ведущего, нумерованные места с карточками, линейка расстояний, таблицы районов и путей. Похоже на гравированный план старого города.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap&subset=cyrillic">
+<style>
+/* VOICE everyday tool for a game master, calm and exact
+   IDEA a surveyor's plan of a ring city around a palace hill above a bay, drawn to scale in metres
+   PICTURE rings of quarters, the yellow Morning wall with sixteen outposts, the crowded Night city beyond it, the bay below
+   COLOUR parchment ground, deep ink, sea blue, sandstone yellow for the wall, scroll-stone orange for marks
+   TYPE Alegreya display + Alegreya Sans text
+   LAYOUT laptop: map two thirds with tools above, place card right; below: districts, distances, index. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#efede6,#12161a);--ink:light-dark(#1d2328,#e8e4da);--mute:light-dark(#5b636a,#a3a9ad);--panel:light-dark(#fbfaf5,#1a2025);--line:light-dark(#c9c4b8,#323a40);--sea:light-dark(#3f7090,#1c4058);--shoal:light-dark(#6d95ab,#2a5270);--out:light-dark(#dfe2cf,#171c1a);--field:light-dark(#cfd8b9,#1f2721);--tree:light-dark(#8eac72,#3b583b);--garden:light-dark(#bdd2a3,#2b422f);--ground:light-dark(#f3ecdc,#2a2f33);--road:light-dark(#fffdf7,#59616a);--wall:light-dark(#d9b54f,#b3923a);--bRas:light-dark(#ecdcae,#5c5134);--bK:light-dark(#9ea3ab,#3c4249);--bS:light-dark(#d79a83,#5d3a30);--bM:light-dark(#e6dfcd,#4b473f);--bV:light-dark(#c3c6bf,#43484b);--bN:light-dark(#cbb391,#3b3127);--orange:light-dark(#c75817,#f0883c);--tun:light-dark(#7a5a3c,#c79b6c);--gold:light-dark(#9a7a12,#e6c65a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+body:not(.m) .gmonly{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:20px max(3vw,16px) 12px}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
+.tabs button{min-height:44px;padding:0 16px;border:0;background:none;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs svg{width:14px;height:14px}
+</style>
+<header class="top">
+  <div>
+    <h1>Хеленфорт, зима 361–362</h1>
+    <p id="sub">План в масштабе: кольца кварталов вокруг Полуденного холма, Утренняя стена, Ночной город и бухта. Нажмите на знак, чтобы открыть место. Приблизьте карту кнопкой «+» и тяните её, чтобы двигать.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Режим карты">
+    <button id="tG" role="tab" aria-selected="true">Гуси</button>
+    <button id="tP" role="tab" aria-selected="false">Пятёрка</button>
+    <button id="tM" role="tab" aria-selected="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="currentColor"/></svg>Мастер</button>
+  </div>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding:0 max(3vw,16px) 16px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--panel);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip i{width:18px;height:4px;border-radius:2px;display:inline-block}
+.zoom{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
+.zoom button{width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:20px}
+.zoom button+button{border-left:1px solid var(--line)}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--out);aspect-ratio:9/8}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.zoomed{touch-action:none}
+#map.drag{cursor:grabbing}
+#map.ruling{cursor:crosshair}
+#map text{font-family:"Alegreya Sans",sans-serif;paint-order:stroke;stroke-linejoin:round}
+.mk{cursor:pointer}
+.mk circle{fill:var(--panel);stroke:var(--ink)}
+.mk text{font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:none}
+.mk:hover circle,.mk:focus circle{fill:var(--ink)}
+.mk:hover text,.mk:focus text{fill:var(--bg)}
+.mk.on circle{fill:var(--orange);stroke:var(--orange)}
+.mk.on text{fill:#fff}
+.mk.sec circle{stroke:var(--orange);stroke-dasharray:3 2}
+.pk path{fill:var(--wall);stroke:var(--ink)}
+.pk text{font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central;stroke:none}
+.pk.on path{fill:var(--orange)}
+.gk rect{fill:var(--road);stroke:var(--ink)}
+.gk.on rect{fill:var(--orange)}
+.mk:focus{outline:none}
+#map.no-mk #mk,#map.no-lab #lab,#map.no-post .L-post,#map.no-tun .L-tun,#map.no-sh .L-sh{display:none}
+.scale{position:absolute;left:12px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px 6px;font-size:13px;pointer-events:none}
+.scale b{display:block;height:6px;border:2px solid var(--ink);border-top:0;margin-top:3px}
+.north{position:absolute;right:12px;top:10px;width:40px;height:52px;pointer-events:none}
+.rule{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px;font-size:15px}
+.rule[hidden]{display:none}
+.rule strong{font-size:17px}
+.rule button{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);cursor:pointer}
+.note{margin:8px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.zoom{margin-left:0}}
+@media(max-width:600px){.fig{aspect-ratio:1/1}}
+</style>
+<main class="main">
+  <section aria-label="Карта">
+    <div class="bar" id="layers">
+      <button class="chip" data-l="post" aria-pressed="true"><i style="background:var(--wall)"></i>Стена и ворота</button>
+      <button class="chip gmonly" data-l="tun" aria-pressed="true"><i style="background:var(--tun)"></i>Катакомбы</button>
+      <button class="chip gmonly" data-l="sh" aria-pressed="true"><i style="background:var(--orange)"></i>Тайные ходы</button>
+      <button class="chip" data-l="mk" aria-pressed="true">Знаки</button>
+      <button class="chip" data-l="lab" aria-pressed="true">Надписи</button>
+      <button class="chip" id="ruler" aria-pressed="false">Линейка</button>
+      <span class="zoom"><button id="zIn" aria-label="Приблизить">+</button><button id="zOut" aria-label="Отдалить">−</button><button id="zRe" aria-label="Весь город">⤢</button></span>
+    </div>
+    <div class="fig" id="fig">
+      <svg id="map" viewBox="0 0 9000 8000" role="img" aria-label="План Хеленфорта в масштабе">
+        <g id="base"></g>
+        <g id="gml"></g>
+        <g id="rl"></g>
+        <g id="lab"></g>
+        <g id="mk"></g>
+      </svg>
+      <div class="scale"><span id="scT">500 м</span><b id="scB" style="width:100px"></b></div>
+      <svg class="north" viewBox="0 0 40 52" aria-label="Север вверху"><path d="M20 4 L29 34 L20 28 L11 34Z" fill="var(--ink)"/><text x="20" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">С</text></svg>
+    </div>
+    <div class="rule" id="rule" hidden><span>Щёлкайте по карте, чтобы проложить путь.</span><strong id="ruleOut">0 м</strong><button id="ruleUndo">Убрать точку</button><button id="ruleClr">Сбросить</button></div>
+    <p class="note">Масштаб: Дневной город внутри Утренней стены около 3,5 км с запада на восток; вместе с Ночным городом около 7 км. По улицам Дневного города идут около 80 м в минуту, по переулкам Ночного около 60. Линейка умножает прямую на 1,25, чтобы учесть повороты улиц.</p>
+  </section>
+
+<style>
+.card{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card .code{display:inline-block;font-weight:700;color:var(--orange);margin-bottom:4px}
+.card h2{font-size:clamp(24px,2.6vw,32px)}
+.card .dist{color:var(--mute);margin:4px 0 12px}
+.card h3{font-size:17px;margin:14px 0 4px}
+.card p{margin:0}
+.gm{border-left:3px solid var(--orange);padding-left:10px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links button{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:18px;background:none;cursor:pointer}
+.links button:hover{border-color:var(--ink)}
+.lock{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.lock form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lock input{flex:1 1 160px;min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.lock button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+.lock .err{color:var(--orange);margin-top:6px;min-height:1.5em}
+@media(max-width:900px){.card{position:static}}
+</style>
+  <aside class="card" aria-live="polite">
+    <div id="card"></div>
+    <div class="lock" id="lock" hidden>
+      <h3>Вкладка Мастера закрыта</h3>
+      <p>Введите пароль, чтобы открыть заметки Мастера, тайные места и схему катакомб.</p>
+      <form id="pwF"><input id="pw" type="password" autocomplete="current-password" aria-label="Пароль Мастера"><button>Открыть</button></form>
+      <p class="err" id="pwE"></p>
+    </div>
+  </aside>
+</main>
+
+<style>
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:8px max(3vw,16px) 8px}
+.more h2{font-size:26px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute);margin:8px 0 0}
+@media(max-width:900px){.more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<section class="more">
+  <div>
+    <h2>Районы</h2>
+    <div class="scroll"><table id="dT"><thead><tr><th>Район</th><th class="n">Площадь</th><th class="n">Жителей</th><th class="n">На гектар</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">Площади посчитаны по контурам на карте, без воды. Число жителей — оценка, всего около 300 тысяч.</p>
+  </div>
+  <div>
+    <h2>Расстояния</h2>
+    <div class="scroll"><table id="rT"><thead><tr><th>Путь</th><th class="n">Метров</th><th class="n">Пешком</th></tr></thead><tbody></tbody></table></div>
+    <p class="small">По улицам и через нужные ворота, без очередей. В Дневном городе около 80 м в минуту, в Ночном около 60.</p>
+  </div>
+</section>
+
+<style>
+.idx{padding:16px max(3vw,16px) 40px}
+.idx h2{font-size:26px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px}
+.cols h3{font-size:19px;margin-bottom:6px;padding-bottom:6px;border-bottom:3px solid var(--c)}
+.cols ul{list-style:none;margin:0;padding:0}
+.cols li button{display:flex;gap:10px;width:100%;min-height:40px;align-items:center;text-align:left;border:0;background:none;padding:4px 0;cursor:pointer}
+.cols li button b{flex:none;width:2.6em;color:var(--orange)}
+.cols li button:hover span{text-decoration:underline}
+.cols li button[aria-current=true] span{font-weight:700}
+</style>
+<section class="idx" aria-label="Указатель мест">
+  <h2>Указатель</h2>
+  <div class="cols" id="idx"></div>
+</section>
+
+<script>
+/* Геометрия Хеленфорта в метрах, север вверху. Кольцевой город по образцу Москвы: дворец на холме, кольца, радиальные улицы; вместо реки бухта с юга. */
+function makeGeo(){
+const W=9000,H=8000,C=[4500,3900],R=1750,RR=820,RP=230;
+const rad=d=>d*Math.PI/180;
+const pol=(t,r)=>[Math.round(C[0]+r*Math.cos(rad(t))),Math.round(C[1]+r*Math.sin(rad(t)))];
+const polar=(x,y)=>{let t=Math.atan2(y-C[1],x-C[0])*180/Math.PI;if(t<0)t+=360;return[Math.hypot(x-C[0],y-C[1]),t]};
+let cs=4242;const crnd=()=>(cs=cs*16807%2147483647)/2147483647;
+const BASE=[[-200,7500],[700,7300],[1400,7100],[2050,6850],[2650,6500],[3050,6200],[3300,5950],[3480,5720],[3650,5520],[3850,5330],[4100,5200],[4350,5150],[4650,5160],[4900,5230],[5120,5360],[5300,5550],[5420,5780],[5560,6020],[5800,6300],[6150,6600],[6650,6900],[7300,7150],[8100,7350],[9200,7450]];
+function rough(p,amp){let out=[p[0]];for(let i=1;i<p.length;i++){let seg=[p[i-1],p[i]],A=amp;for(let l=0;l<2;l++){const n=[seg[0]];for(let k=1;k<seg.length;k++){const u=seg[k-1],v=seg[k],dx=v[0]-u[0],dy=v[1]-u[1],L=Math.hypot(dx,dy)||1,o=(crnd()-.5)*2*A;n.push([Math.round((u[0]+v[0])/2-dy/L*o),Math.round((u[1]+v[1])/2+dx/L*o)],v)}seg=n;A*=.5}out=out.concat(seg.slice(1))}return out}
+const COAST=rough(BASE,40);
+const SEA=COAST.concat([[9200,9500],[-200,9500]]);
+const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const xi=p[i][0],yi=p[i][1],xj=p[j][0],yj=p[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const sea=(x,y)=>inPoly(x,y,SEA);
+const ISL=[[[4180,6980],[4330,6930],[4420,7020],[4360,7130],[4220,7110]],[[5200,7300],[5300,7260],[5340,7330],[5260,7380]],[[3000,7300],[3090,7280],[3110,7350],[3040,7370]]];
+const LIGHT=[4320,7030];
+const SHOALS=[[[3600,6550],[3850,6500],[3950,6700],[3750,6800],[3560,6700]],[[5600,6900],[5900,6850],[6000,7050],[5750,7150],[5580,7030]]];
+const MOLES=[[[3930,5290],[4060,5420],[4230,5480]],[[5080,5330],[4930,5450],[4720,5500]]];
+const Rw=t=>R+40*Math.sin(rad(t)*3);
+let T0=100;while(T0<140&&sea(...pol(T0,Rw(T0))))T0+=.25;
+let T1=80;while(T1>40&&sea(...pol(T1,Rw(T1))))T1-=.25;
+const TE=T1+360;
+const OUT=Array.from({length:16},(_,i)=>{const t=T0+(i+.5)*(TE-T0)/16;return t%360});
+const GATEI=[0,2,6,14];
+const gd=(a,b)=>{let d=Math.abs(a-b)%360;return d>180?360-d:d};
+const LOBES=[[118,620,13],[62,620,13]];
+const Rout=t=>3150+220*Math.sin(rad(2*t+40))+120*Math.sin(rad(5*t))+LOBES.concat([2,6,14].map(i=>[OUT[i],600,7]),[4,8,10,12].map(i=>[OUT[i],230,5])).reduce((s,[a,h,w])=>s+h*Math.exp(-((gd(t,a)/w)**2)),0);
+const inWallArc=t=>{const u=t<T0?t+360:t;return u>=T0&&u<=TE};
+const sector=t=>(t>=312||t<37)?'k':t<165?'m':t<228?'v':'s';
+function cls(x,y){
+  if(sea(x,y))return null;const[r,t]=polar(x,y);
+  if(r<RP)return'pal';if(r<RR)return'ras';
+  if(r<Rw(t)-24)return sector(t);
+  if(r<Rw(t)+24&&inWallArc(t))return'wall';
+  if(r<Rout(t))return'n';return null;
+}
+const RAD=[];
+const add=(t,r0,r1,w,n)=>RAD.push({t,r0,r1,w,n});
+[90].forEach(t=>add(t,RP,1250,28,'Гаванская улица'));
+GATEI.forEach(i=>add(OUT[i],RR,Rw(OUT[i]),32));
+[4,8,10,12].forEach(i=>add(OUT[i],RR,Rw(OUT[i])-60,20));
+[OUT[0],OUT[2],OUT[6],OUT[14],OUT[4],OUT[8],OUT[12],190,50].forEach(t=>add(t,RP+10,RR,16));
+GATEI.forEach(i=>add(OUT[i],Rw(OUT[i]),5200,28));
+const LANES=[1,3,4,5,7,8,9,10,11,12,13,15].map(i=>({t:OUT[i],w:10,r0:Rw(OUT[i])+20,r1:Rout(OUT[i])-60}));
+const laneT=(l,r)=>l.t+2.2*Math.sin(r/260+l.t);
+const RINGS=[{r:()=>RR,t0:0,t1:360,w:30,n:'Посольское кольцо'},{r:t=>Rw(t)-90,t0:T0+1,t1:TE-1,w:22,n:'Пристенная улица'},{r:()=>1270,t0:T0,t1:TE,w:18,n:'Мастеровая улица'},{r:t=>2450+90*Math.sin(rad(3*t)),t0:T0-14,t1:TE+14,w:20,n:'Ночное кольцо'}];
+const SQ=[[...pol(90,1020),70],[...pol(OUT[2],Rw(OUT[2])+130),90],[...pol(270,2020),60],[...pol(190,520),40]];
+const GARD=[[...pol(20,520),90,55],[...pol(330,560),80,60],[...pol(140,600),70,50],[...pol(250,620),60,45],[...pol(355,1150),90,60]];
+function free(x,y){
+  const[r,t]=polar(x,y);
+  for(const a of RAD){if(r<a.r0-a.w||r>a.r1)continue;let d=Math.abs(t-a.t);if(d>180)d=360-d;if(r*rad(d)<a.w/2+6)return false}
+  for(const l of LANES){if(r<l.r0||r>l.r1)continue;let d=Math.abs(t-laneT(l,r));if(d>180)d=360-d;if(r*rad(d)<l.w/2+4)return false}
+  for(const g of RINGS){const u=t<g.t0?t+360:t;if(u<g.t0||u>g.t1)continue;if(Math.abs(r-g.r(t))<g.w/2+6)return false}
+  if(Math.abs(r-Rw(t))<44&&inWallArc(t))return false;
+  for(const s of SQ)if(Math.hypot(x-s[0],y-s[1])<s[2]+8)return false;
+  for(const g of GARD)if(((x-g[0])/g[2])**2+((y-g[1])/g[3])**2<1)return false;
+  return true;
+}
+const BP={ras:[80,90,.26,.12,RP+40,RR],k:[58,64,.2,.04,RR,R],s:[36,40,.14,.02,RR,R],m:[50,56,.18,.04,RR,R],v:[50,52,.2,.04,RR,R],n:[34,38,.12,.05,R,4300]};
+let seed=1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const r1=n=>Math.round(n*10)/10;
+function blocks(key){
+  const[dr,arc,gap,drop,ra,rb]=BP[key];seed=7+key.charCodeAt(0)*31;let out='';
+  for(let r=ra;r<rb;r+=dr){
+    const n=Math.max(8,Math.round(2*Math.PI*r/arc)),dt=360/n,off=rnd()*dt;
+    for(let i=0;i<n;i++){
+      const ta=off+i*dt,j=()=>(rnd()-.5)*.35;
+      const c=[[ta+j()*dt,r+j()*dr],[ta+j()*dt,r+dr+j()*dr],[ta+dt+j()*dt,r+dr+j()*dr],[ta+dt+j()*dt,r+j()*dr]].map(([t,rr])=>pol(t,rr));
+      const cx=(c[0][0]+c[1][0]+c[2][0]+c[3][0])/4,cy=(c[0][1]+c[1][1]+c[2][1]+c[3][1])/4;
+      if(rnd()<drop)continue;
+      if(cls(cx,cy)!==key||!free(cx,cy))continue;
+      const q=c.map(([x,y])=>[r1(x+(cx-x)*gap),r1(y+(cy-y)*gap)]);
+      if(q.some(([x,y])=>sea(x,y)))continue;
+      out+=`M${q[0]}L${q[1]} ${q[2]} ${q[3]}Z`;
+    }
+  }
+  return out;
+}
+function fields(){
+  seed=99;let out='';const a=-18*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
+  for(let u=-2000;u<11000;u+=200)for(let v=-3000;v<10000;v+=125){
+    const x=u*ca-v*sa,y=u*sa+v*ca;if(x<-100||y<-100||x>W+100||y>H+100)continue;
+    if(sea(x,y)||cls(x,y))continue;const[r,t]=polar(x,y);if(r<Rout(t)+80)continue;
+    let near=false;for(const i of GATEI){let d=Math.abs(t-OUT[i]);if(d>180)d=360-d;if(r*rad(d)<60)near=true}if(near||rnd()<.33)continue;
+    const w=170*(.7+rnd()*.3),h=100*(.7+rnd()*.3),p=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([p,q])=>[r1(x+p*ca-q*sa),r1(y+p*sa+q*ca)]);
+    if(p.some(([x,y])=>sea(x,y)))continue;
+    out+=`M${p[0]}L${p[1]} ${p[2]} ${p[3]}Z`;
+  }
+  return out;
+}
+function arc(rf,t0,t1,step=2){const p=[];for(let t=t0;t<=t1+.001;t+=step)p.push(pol(t,typeof rf==='function'?rf(t):rf));return p}
+function landRuns(p){const runs=[];let cur=[];for(const q of p){if(sea(q[0],q[1])){if(cur.length>1)runs.push(cur);cur=[]}else cur.push(q)}if(cur.length>1)runs.push(cur);return runs}
+function areas(){
+  const step=25,res={};for(let x=0;x<W;x+=step)for(let y=0;y<H;y+=step){let c=cls(x,y);if(!c)continue;if(c==='pal')c='ras';if(c==='wall')continue;res[c]=(res[c]||0)+step*step/1e4}return res;
+}
+return{W,H,C,R,RR,RP,pol,polar,COAST,SEA,ISL,LIGHT,SHOALS,MOLES,Rw,Rout,T0,TE,OUT,GATEI,RAD,LANES,laneT,RINGS,SQ,GARD,blocks,fields,arc,landRuns,areas,sea,cls};
+}
+</script>
+<script>
+{
+const BLOB={"s":"tG3OR1SJLfs0SwieFuegLw==","v":"w58VvN8EPWcFpRc2","i":200000,"c":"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"};
+const GEO=makeGeo(),W0=GEO.W,H0=GEO.H,pol=GEO.pol,OUT=GEO.OUT;
+const AREAS=GEO.areas();
+const D={
+ras:{n:'Рассветный квартал',c:'var(--bRas)',pop:8000},
+k:{n:'Крепускулийский район',c:'var(--bK)',pop:18000},
+s:{n:'Супремийский район',c:'var(--bS)',pop:38000},
+m:{n:'Мередийский район',c:'var(--bM)',pop:30000},
+v:{n:'Весперийский район',c:'var(--bV)',pop:21000},
+n:{n:'Ночной город',c:'var(--bN)',pop:190000}
+};
+const G={ras:'Рассветный квартал и Дворец',k:'Крепускулийский район',s:'Супремийский район',m:'Мередийский район и гавань',v:'Весперийский район',wall:'Утренняя стена',n:'Ночной город',sp:'Спуски в катакомбы',und:'Под городом'};
+const GC={ras:'var(--bRas)',k:'var(--bK)',s:'var(--bS)',m:'var(--bM)',v:'var(--bV)',wall:'var(--wall)',n:'var(--bN)',sp:'var(--tun)',und:'var(--orange)'};
+const GODS=['Глассия','Вентус','Монтес','Геенна'];
+const MOS=[
+['Каждая капля возвращается','женщина льёт воду из чаши в море, вода возвращается дождём'],
+['Ненависть — цепь','старик снимает цепь с чужих рук'],
+['Одному камню не стать стеной','люди передают камни по цепочке'],
+['Воин встаёт между слабым и сильным','воительница со щитом перед ребёнком'],
+['У каждой реки два берега','река, на обоих берегах одинаковые дома'],
+['Лист, который цепляется за ветку','осеннее дерево, на нём держится один лист'],
+['Семя, брошенное утром','пахарь сеет на рассвете'],
+['Не жги сына за прегрешения отца','воительница опускает меч над мальчиком'],
+['Тот, кто копит без меры','плотина и сухие поля за ней'],
+['Ветер невидим','гнущиеся деревья и поднятая пыль'],
+['Земля помнит','старик кладёт ладонь на землю'],
+['Огонь не щадит золотую корону','пламя над короной и над соломенной крышей'],
+['Не доверяй морской глади','гладкое море, под ним тень'],
+['Дыхание, которым ты дышишь','двое: один выдыхает, другой вдыхает'],
+['Будь горой','гора стоит, вокруг бегут люди'],
+['Тот, кто карает сверх меры','воительница горит собственным огнём']];
+const GATE={0:['Береговые ворота','Ворота у самой воды, между гаванью и Береговой слободой. Через них ходят рыбаки, грузчики гавани и торговки рыбой. Пошлина 7 мм.'],2:['Ворота Основания','Главные ворота Утренней стены, на Грассбургский тракт. Перед ними, снаружи, лежит неотёсанный серый валун — Камень Основания; по преданию, его заложил Аугустус Первый. Почти каждый, кто проходит, касается его рукой: утром на удачу, вечером в благодарность. Пошлина 7 мм, взамен выдают деревянную бирку до закатного колокола.'],6:['Кузнечные ворота','Северные ворота в Супремийский район. Над ними проходит акведук с северных холмов. Через них ходят рабочие мастерских и угольщики. Пошлина 7 мм.'],14:['Базальтовые ворота','Восточные ворота в Крепускулийский район, для карет знати. Пошлины нет, но жителей Ночного города без письма от хозяина не пускают.']};
+const P=[
+{id:'r1',c:'Р1',d:'ras',xy:pol(0,0),n:'Полуденный Дворец',
+ g:'Резиденция Братьев Рассвета и Заката на вершине Полуденного холма: четыре этажа глухого жёлтого песчаника внизу, белый мрамор наверху, по швам ночью светятся оранжевые жилки свиткового камня. Каждый седьмой день утром Брат Рассвет принимает челобитные. Прийти может любой подданный Черна, в том числе из Ночного города; выслушивают шестнадцать человек, их выбирают жребием из очереди у ворот. На двенадцати башнях ограды горят маяки: синий огонь — торжество, зелёный — война, красный — нападение на город, белый — новый Брат Рассвет.',
+ p:'Резиденция Братьев Рассвета и Заката на вершине Полуденного холма: глухое основание из жёлтого песчаника, наверху белый мрамор с прожилками свиткового камня. В ограду пускают по подорожной Дворца; посольства выдают её своим людям. Брат Рассвет принимает челобитные утром каждого седьмого дня, Брат Закат принимает послов вечером, после закатного колокола. В двенадцати башнях ограды — учреждения Черна: Посольский приказ, Градская и Судебная башни, Монетный двор и другие. На башнях маяки: синий огонь — торжество, зелёный — война, красный — нападение на город, белый — новый Брат Рассвет.',l:['r3','r4','v1']},
+{id:'r3',c:'Р3',d:'ras',xy:pol(190,560),n:'Посольская улица',
+ g:'Улица посольств на западном склоне холма. Привратники в ливреях разных стран, тишина, мостовую моют дважды в день. Без дела и приличной одежды здесь быстро спросят, кто вы.',
+ p:'Улица посольств на западном склоне холма, к Весперийскому району. Здесь посольства всех держав, которые держат послов при Братьях, в том числе Зундарии, Соммхаара, Межозёрья, Республики и Союза Вольных Городов. На посольских приёмах можно встретить половину двора.',l:['r1','v1']},
+{id:'r4',c:'Р4',d:'ras',xy:pol(125,640),n:'Подворье Принца Батакии',
+ g:'Городской дом Байрона, Принца Батакии: белый двор за решёткой, над воротами знак Батаки — башня. Сам Принц бывает здесь редко, дела ведёт его поверенный.',
+ p:'Городской дом Принца Батакии, острова Черна, откуда везут свитковый камень. Над воротами знак Батаки — башня, тот же, что на ящиках в Тир-Крайсе.',l:['m3','r1']},
+{id:'r5',c:'Р5',d:'ras',xy:pol(62,790),n:'Лавка ювелира Рэдвуда',
+ g:'Дом и лавка Лоренса Рэдвуда, придворного ювелира: три этажа, витрины под решётками, вывеска с чашей и кольцом. Робин выросла в этом доме.',l:['r1','m1']},
+{id:'k1',c:'К1',d:'k',xy:pol(338,1180),n:'Дом Хальмгардов',
+ p:'Самый старый особняк Крепускулийского района, из тёмного базальта. Здесь живёт вдовствующая графиня Ортруда Хальмгард, глава старейшего рода квартала. Над дверью старый герб с башней и колосом.',l:['k2']},
+{id:'k2',c:'К2',d:'k',xy:pol(12,1120),n:'Храм Геенны «Медный очаг»',
+ g:'Главный храм Геенны в городе: двор за невысокой стеной, вечный огонь под каменным куполом, медные двери. Здесь проводят Суд Пепла и обряд побратимства.',
+ p:'Главный храм Геенны в городе: двор за невысокой стеной, вечный огонь под каменным куполом, медные двери. Здесь проводят Суд Пепла: если спор нельзя решить словами, жрец читает пепел, и решение уважают по обычаю.',l:['k1']},
+{id:'s1',c:'С1',d:'s',xy:pol(266,1250),n:'Свитковая Компания',
+ g:'Двор мастерских за высоким забором. Здесь из свиткового камня делают чернила для магических свитков. Состав Компания держит в тайне.',
+ p:'Двор мастерских за высоким забором. Здесь из свиткового камня делают чернила для магических свитков; сырой камень везут с Батаки. Состав Компания держит в тайне.',l:['s2']},
+{id:'s2',c:'С2',d:'s',xy:pol(236,1520),n:'Кузнечные дворы',
+ g:'Квартал кузниц у Кузнечных ворот. Куют для Дворца, для армии и для любого, кто платит. Горн можно снять на день.',
+ p:'Квартал кузниц у Кузнечных ворот. Куют для Дворца, для армии и для любого, кто платит. Здесь умеют вставлять свитковый камень в броню.',l:['s1','s3']},
+{id:'s3',c:'С3',d:'s',xy:pol(298,1480),n:'Серная улица',
+ g:'Улица алхимиков. Пожары тут каждый месяц, у дверей бочки с водой и мешки с песком. Алхимики продают зелья и скупают редкости.',
+ p:'Улица алхимиков. Пожары тут каждый месяц, у дверей бочки с водой и мешки с песком. Когда горит, сюда сбегается вся городская стража.',l:['s2']},
+{id:'m1',c:'М1',d:'m',xy:pol(90,1020),n:'Фонтан Глассии',
+ g:'Главный храм Глассии: большой фонтан и каменные скамьи вокруг. По утрам у воды купцы заключают сделки. Перед важным делом в бассейн бросают монету, и она должна быть настоящей.',
+ p:'Главный храм Глассии: большой фонтан и каменные скамьи вокруг. По утрам у воды купцы заключают сделки. Перед важным делом в бассейн бросают монету, и она должна быть настоящей.',l:['m2','m3']},
+{id:'m2',c:'М2',d:'m',xy:pol(64,1090),n:'Торговая палата',
+ g:'Здание с колоннадой у фонтана. Выборный совет крупнейших купеческих семей, хозяин Мередийского района.',
+ p:'Здание с колоннадой у фонтана. Выборный совет крупнейших купеческих семей, хозяин Мередийского района. Палата делится на «чистых», которые торгуют только с Дневным городом и посольствами, и «широких», у которых дела в Ночном городе. С осени большинство у «широких».',l:['m1']},
+{id:'m3',c:'М3',d:'m',xy:[4990,5300],n:'Гавань и Батакийский причал',
+ g:'Гавань, закрытая двумя молами. На восточном молу огорожен отдельный причал для кораблей Принца Батакии, они приходят раз в неделю. На доске у таможни висят розыскные листы.',
+ p:'Гавань, закрытая двумя молами. На восточном молу огорожен отдельный причал для кораблей Принца Батакии, они приходят раз в неделю. На доске у таможни висят розыскные листы.',l:['m1','r4']},
+{id:'v1',c:'В1',d:'v',xy:pol(184,1160),n:'Городской архив',
+ g:'Квартал серых туфовых корпусов с крытыми переходами. Читальный зал открыт писцам с поручительством.',
+ p:'Квартал серых туфовых корпусов с крытыми переходами. Читальный зал открыт писцам с поручительством, хранилища — по допуску Градской башни.',l:['v2','r3']},
+{id:'v2',c:'В2',d:'v',xy:pol(199,1330),n:'Отделение Анненшафта',
+ g:'Учебный корпус и библиотека Анненшафтской академии. Здесь учится молодая знать.',
+ p:'Учебный корпус и библиотека Анненшафтской академии. Здесь учится молодая знать и те, кого не отправили в сам Университет. При отделении есть закрытые кабинеты.',l:['v1']},
+{id:'v3',c:'В3',d:'v',xy:pol(172,1460),n:'Крыша Вентуса',
+ g:'Плоская крыша без перил, главный «храм» Вентуса в городе: круг из шестнадцати столбиков с лентами. Подняться может любой.',
+ p:'Плоская крыша без перил, главный «храм» Вентуса в городе: круг из шестнадцати столбиков с лентами. Подняться может любой.',l:['v1']},
+{id:'n1',c:'Н1',d:'n',xy:pol(OUT[2],GEO.Rw(OUT[2])+130),n:'Пошлинный двор',
+ g:'Площадь перед Воротами Основания, снаружи. До рассвета здесь стоит очередь: сборщики берут 7 мм и выдают деревянную бирку до закатного колокола. Менялы дают в долг на пошлину, продают кипяток и лепёшки.',
+ p:'Площадь перед главными воротами со стороны Ночного города. На рассвете здесь стоит очередь подёнщиков, которые платят пошлину за вход в Дневной город.',l:['n6','n2']},
+{id:'n2',c:'Н2',d:'n',xy:pol(146,2160),n:'Пепельный квартал',
+ g:'Квартал у западной стены. Староста — Алдрик Пепельный, бывший офицер Стражи стены. Здесь чище и спокойнее, чем у соседей, взнос небольшой, на углах дежурят его люди.',l:['sp1','n1']},
+{id:'n3',c:'Н3',d:'n',xy:pol(222,2260),n:'Студенцы',
+ g:'Северо-западный квартал у аванпоста Вентуса. Староста — Вильма Фосс.',l:['sp2']},
+{id:'n4',c:'Н4',d:'n',xy:pol(270,2020),n:'Полуночный двор',
+ g:'Бывший Долговой двор, теперь штаб Ордена Полуночного Покаяния. Здесь бесплатно раздают похлёбку и учат детей грамоте. На доске во дворе записано, сколько собрано взносов и на что потрачено. Ровно в полночь во дворе бьёт колокол. Глава Ордена — Магда Эберт.',
+ p:'Штаб Ордена Полуночного Покаяния, движения бедноты Ночного города. Орден требует отменить пошлину у ворот.',l:['sp4']},
+{id:'n5',c:'Н5',d:'n',xy:[3250,5890],n:'Береговая слобода',
+ g:'Рыбачьи причалы за западным концом стены: лодки на гальке, сети, коптильни, склады. Староста — Хайке Лёб. Ночью лодочник отвезёт в гавань мимо ворот за 2 см.',l:['sp5','m3']},
+{id:'n6',c:'Н6',d:'n',xy:pol(178,1870),n:'Рынок Под стеной',
+ g:'Длинный рынок вдоль стены от Ворот Основания на север. Здесь всё дешевле, чем за стеной, и кое-что такое, чего там нет. Робин знает здесь многих.',l:['n1','n2']},
+{id:'n7',c:'Н7',d:'n',xy:pol(OUT[15]+4,GEO.Rw(OUT[15])+150),n:'Кабак «Шестнадцатый»',
+ g:'Кабак у шестнадцатого аванпоста, над скалами у моря. Раз в месяц здесь собирается Совет Ночных Старост.',l:['n2','n5']},
+{id:'sp1',c:'С·1',d:'sp',xy:pol(150,2330),n:'Колодец Монтеса',
+ g:'Самый старый из известных спусков: широкая лестница в тоннели Аугустуса. Его держит Алдрик Пепельный. Спусковой знак за деньги он не продаёт, а даёт тем, кто помог кварталу.',l:['n2']},
+{id:'sp2',c:'С·2',d:'sp',xy:pol(226,2440),n:'Студёный колодец',
+ g:'Спуск в квартале Студенцы. Завален камнем с 360 года. Староста Вильма Фосс никого туда не пускает.',l:['n3']},
+{id:'sp3',c:'С·3',d:'sp',xy:pol(322,2300),n:'Жирный спуск',
+ g:'Спуск в Салотопенном квартале, у складов. Староста Бруно Шталь, «Жирный Бруно», продаёт спусковой знак за 5 зм.',l:['n4']},
+{id:'sp4',c:'С·4',d:'sp',xy:pol(276,2080),n:'Долговая шахта',
+ g:'Старая рабочая шахта строителей во дворе Ордена. Членов Ордена пускают даром, остальных — за услугу Магде Эберт.',l:['n4']},
+{id:'sp5',c:'С·5',d:'sp',xy:[3150,6110],n:'Рыбный сток',
+ g:'Устье старой канализации под скалой у моря. Войти можно лодкой и только в отлив, дважды в сутки по три часа. Хайке Лёб берёт 1 зм с человека.',l:['n5']}
+];
+OUT.forEach((t,i)=>{
+  const gate=GATE[i],nm=`${i+1}`;const txt=`Аванпост № ${i+1}, посвящён богу ${GODS[i%4]}. Мозаика «${MOS[i][0]}»: ${MOS[i][1]}. У подножия маленький двор для молитвы; на аванпосте караул Стражи стены.`;
+  P.push({id:'w'+(i+1),c:nm,d:'wall',post:1,xy:pol(t,GEO.Rw(t)),n:`Аванпост № ${i+1} (${GODS[i%4]})`,g:txt,p:txt});
+  if(gate)P.push({id:'gt'+i,c:'',d:'wall',gate:1,xy:pol(t+(i===0?-1.6:1.6),GEO.Rw(t)),n:gate[0],g:gate[1],p:gate[1]});
+});
+const ROUTES=[
+{n:'Ворота Основания → Полуденный Дворец',m:'gp',s:80,p:[pol(OUT[2],1720),pol(OUT[2],230)]},
+{n:'Ворота Основания → фонтан Глассии',m:'gp',s:80,p:[pol(OUT[2],1720),pol(OUT[2],1270),...GEO.arc(1270,92,OUT[2]).reverse(),pol(90,1020)]},
+{n:'Посольская улица → ворота Дворца',m:'p',s:80,p:[pol(190,560),pol(190,230)]},
+{n:'Посольская улица → Городской архив',m:'p',s:80,p:[pol(190,560),pol(190,820),pol(184,820),pol(184,1160)]},
+{n:'Городской архив → отделение Анненшафта',m:'gp',s:80,p:[pol(184,1160),pol(184,1270),pol(199,1270),pol(199,1330)]},
+{n:'Фонтан Глассии → Батакийский причал',m:'gp',s:80,p:[pol(90,1020),pol(90,1200),[4700,5170],[4990,5300]]},
+{n:'Посольская улица → Дом Хальмгардов',m:'p',s:80,p:[pol(190,560),...GEO.arc(820,190,338),pol(338,1180)]},
+{n:'Кузнечные ворота → Полуночный двор',m:'g',s:60,p:[pol(OUT[6],1800),...GEO.arc(t=>GEO.Rw(t)+120,OUT[6],270),pol(270,2020)]},
+{n:'Ворота Основания → Полуночный двор',m:'g',s:60,p:[pol(OUT[2],1880),...GEO.arc(t=>2450+90*Math.sin(3*t*Math.PI/180),OUT[2],270),pol(270,2020)]},
+{n:'Пошлинный двор → Пепельный квартал',m:'g',s:60,p:[pol(OUT[2],1880),pol(150,1900),pol(146,2160)]},
+{n:'Береговая слобода → Батакийский причал',m:'g',s:70,p:[[3250,5890],pol(OUT[0],1900),pol(OUT[0],1700),pol(OUT[0],1270),...GEO.arc(1270,92,OUT[0]).reverse(),[4700,5170],[4990,5300]]},
+{n:'Дальний край Ночного города → Ворота Основания',m:'g',s:60,p:[pol(OUT[2],3300),pol(OUT[2],1780)]}
+];
+const $=i=>document.getElementById(i);
+const map=$('map'),mk=$('mk'),card=$('card'),idx=$('idx');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pts=a=>a.map(q=>q.join(',')).join(' ');
+const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+let mode='g',gm=null,cur='r1',vb={x:0,y:0,w:W0,h:H0},ruling=false,rpts=[];
+const toXY=s=>Object.assign({},s,{xy:pol(s.t,s.r)});
+const all=()=>mode==='m'&&gm?P.concat(gm.secret.map(toXY)):P.filter(p=>p[mode]);
+const by=id=>(gm?P.concat(gm.secret.map(toXY)):P).find(p=>p.id===id);
+
+/* base map */
+const path=(p,closed)=>'M'+p.map(q=>q.join(',')).join('L')+(closed?'Z':'');
+const sm=p=>{let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length-1;i++){const m=[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];d+=` Q${p[i][0]},${p[i][1]} ${m[0]},${m[1]}`}const l=p[p.length-1];return d+` L${l[0]},${l[1]}`};
+const C=GEO.C;
+const ringPath=g=>GEO.landRuns(GEO.arc(g.r,g.t0,g.t1,1)).map(run=>`<path d="${sm(run)}" fill="none" stroke="var(--ink)" stroke-opacity=".3" stroke-width="${g.w+10}"/><path d="${sm(run)}" fill="none" stroke="var(--road)" stroke-width="${g.w}" stroke-linecap="round"/>`).join('');
+const radPath=a=>GEO.landRuns(Array.from({length:Math.ceil((a.r1-a.r0)/40)+1},(_,i)=>pol(a.t,Math.min(a.r1,a.r0+i*40)))).map(run=>`<path d="${path(run)}" fill="none" stroke="var(--ink)" stroke-opacity=".3" stroke-width="${a.w+10}"/><path d="${path(run)}" fill="none" stroke="var(--road)" stroke-width="${a.w}" stroke-linecap="round"/>`).join('');
+const lanePath=l=>{const p=[];for(let r=l.r0;r<=l.r1;r+=40)p.push(pol(GEO.laneT(l,r),r));return GEO.landRuns(p).map(run=>`<path d="${sm(run)}" fill="none" stroke="var(--road)" stroke-width="${l.w}" stroke-linecap="round"/>`).join('')};
+const wallP=GEO.arc(GEO.Rw,GEO.T0,GEO.TE,.5);
+const palace=(()=>{const[x,y]=C;return `<circle cx="${x}" cy="${y}" r="${GEO.RP}" fill="var(--bRas)" stroke="var(--ink)" stroke-width="12"/>`
+ +Array.from({length:12},(_,i)=>{const[a,b]=pol(i*30+15,GEO.RP);return `<circle cx="${a}" cy="${b}" r="28" fill="var(--road)" stroke="var(--ink)" stroke-width="8"/>`}).join('')
+ +`<rect x="${x-120}" y="${y-70}" width="240" height="150" fill="var(--wall)" stroke="var(--ink)" stroke-width="8"/><rect x="${x-110}" y="${y-110}" width="220" height="60" fill="var(--road)" stroke="var(--ink)" stroke-width="7"/><rect x="${x-150}" y="${y-60}" width="40" height="110" fill="var(--road)" stroke="var(--ink)" stroke-width="6"/><rect x="${x+110}" y="${y-60}" width="40" height="110" fill="var(--road)" stroke="var(--ink)" stroke-width="6"/>`})();
+$('base').innerHTML=
+ `<rect x="-3000" y="-3000" width="${W0+6000}" height="${H0+6000}" fill="var(--out)"/>`
++`<path d="${GEO.fields()}" fill="var(--field)"/>`
++[[1200,1500],[7600,2200],[7900,3600],[1000,4200],[6900,900],[2200,700]].map(([x,y],i)=>`<g transform="rotate(${i*13-20} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="150" ry="100" fill="var(--garden)"/>${Array.from({length:12},(_,j)=>{const a=j/12*Math.PI*2;return `<circle cx="${x+Math.cos(a)*130}" cy="${y+Math.sin(a)*82}" r="13" fill="var(--tree)"/>`}).join('')}<rect x="${x-30}" y="${y-18}" width="60" height="36" fill="var(--bK)" stroke="var(--ink)" stroke-width="3"/></g>`).join('')
++`<path d="${sm(GEO.arc(t=>GEO.Rout(t)+60,GEO.T0-30,GEO.TE+30,1))}" fill="none" stroke="var(--ink)" stroke-width="10" stroke-dasharray="22 14" opacity=".25"/>`
++`<path d="${path(GEO.arc(GEO.Rout,0,360,1),1)}" fill="var(--ground)" opacity=".9"/>`
++[340,480,640].map(r=>`<circle cx="${C[0]}" cy="${C[1]}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="14 10" opacity=".16"/>`).join('')
++GEO.GARD.map(g=>`<ellipse cx="${g[0]}" cy="${g[1]}" rx="${g[2]}" ry="${g[3]}" fill="var(--garden)"/>`).join('')
++['n','s','m','v','k','ras'].map(k=>`<path d="${GEO.blocks(k)}" fill="${D[k].c}" stroke="var(--ink)" stroke-width="1" stroke-opacity=".25"/>`).join('')
++GEO.RINGS.map(ringPath).join('')+GEO.RAD.map(radPath).join('')+GEO.LANES.map(lanePath).join('')
++GEO.SQ.map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="var(--road)" stroke="var(--ink)" stroke-width="2" stroke-opacity=".3"/>`).join('')
++(()=>{const[x,y]=GEO.SQ[0];return `<circle cx="${x}" cy="${y}" r="26" fill="var(--sea)" stroke="var(--ink)" stroke-width="3"/>`})()
+/* aqueduct */
++(()=>{const t=OUT[6]+2.2,a=pol(t,4600),b=pol(t,980);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--ink)" stroke-width="16" opacity=".55"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--road)" stroke-width="8" stroke-dasharray="18 12"/>`})()
+/* sea */
++`<path d="${path(GEO.SEA,1)}" fill="var(--sea)"/>`
++GEO.SHOALS.map(p=>`<path d="${path(p,1)}" fill="var(--shoal)"/>`).join('')
++`<path d="${sm(GEO.COAST)}" fill="none" stroke="var(--ink)" stroke-width="5" opacity=".45"/>`
++GEO.ISL.map(p=>`<path d="${path(p,1)}" fill="var(--field)" stroke="var(--ink)" stroke-width="4" stroke-opacity=".45"/>`).join('')
++`<circle cx="${GEO.LIGHT[0]}" cy="${GEO.LIGHT[1]}" r="16" fill="var(--orange)" stroke="var(--ink)" stroke-width="4"/>`
++GEO.MOLES.map(m=>`<path d="${path(m)}" fill="none" stroke="var(--ink)" stroke-width="24" stroke-linecap="round" opacity=".7"/>`).join('')
+/* palace */
++palace
+/* wall */
++`<g class="L-post"><path d="${sm(wallP)}" fill="none" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/><path d="${sm(wallP)}" fill="none" stroke="var(--wall)" stroke-width="20" stroke-linecap="round"/>`
++GEO.GATEI.map(i=>{const[x,y]=pol(OUT[i]+(i===0?-1.6:1.6),GEO.Rw(OUT[i]));return `<rect x="${x-30}" y="${y-30}" width="60" height="60" rx="6" fill="var(--road)" stroke="var(--ink)" stroke-width="9"/>`}).join('')+`</g>`;
+
+function labels(s){
+  const f=14*s,big=21*s,T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.big?big:f}" ${o.big?'font-family="Alegreya,serif" font-weight="700"':''} ${o.it?'font-style="italic"':''} text-anchor="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width="${4*s}" opacity=".9">${esc(t)}</text>`;
+  const a=(t,r,txt,o)=>{const[x,y]=pol(t,r);return T(x,y,txt,o)};
+  return a(330,500,'Рассветный квартал',{big:1})+a(4,1390,'Крепускулийский',{big:1})+a(284,1060,'Супремийский',{big:1})+a(140,1240,'Мередийский',{big:1})+a(213,1575,'Весперийский',{big:1})+a(300,3000,'Ночной город',{big:1})+a(190,2950,'Ночной город',{big:1})+a(20,2900,'Ночной город',{big:1})
+   +T(4700,6550,'Хеленфортская бухта',{big:1,it:1})+T(4560,5390,'гавань',{it:1})+T(4400,7300,'маяк',{it:1})+T(2550,5950,'Береговая слобода')+a(330,2650,'Салотопни')
+   +a(240,820,'Посольское кольцо',{it:1})+a(332,1660,'Пристенная улица',{it:1})+a(200,2560,'Ночное кольцо',{it:1})+a(OUT[2]+3,3900,'Грассбургский тракт',{it:1})+a(OUT[6]+5,3700,'акведук',{it:1})+a(OUT[14]-3,3800,'Восточный тракт',{it:1})+a(300,3560,'Межевой ров',{it:1})+a(60,360,'Полуденный холм',{it:1});
+}
+function k(){return vb.w/Math.max(1,map.clientWidth)}
+const ui=()=>map.clientWidth<520?.7:1;
+function drawTop(){
+  const s=k();$('lab').innerHTML=labels(s*ui());
+  const r=14*s*ui();
+  mk.innerHTML=all().map(p=>{const[x,y]=p.xy,on=p.id===cur?' on':'';
+    if(p.post)return `<g class="mk pk L-post${on}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><path d="M${x},${y-r*1.05} l${r*1.05},${r*1.05} l${-r*1.05},${r*1.05} l${-r*1.05},${-r*1.05}z" stroke-width="${2*s}"/><text x="${x}" y="${y}" font-size="${10*s*ui()}">${p.c}</text></g>`;
+    if(p.gate)return `<g class="mk gk L-post${on}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)}"><rect x="${x-r*.8}" y="${y-r*.8}" width="${r*1.6}" height="${r*1.6}" rx="${3*s}" stroke-width="${2*s}"/></g>`;
+    return `<g class="mk${p.sec?' sec':''}${on}" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.c+' '+p.n)}"><circle cx="${x}" cy="${y}" r="${r*(p.c.length>2?1.2:1)}" stroke-width="${2*s}"/><text x="${x}" y="${y}" font-size="${(p.c.length>2?10.5:12.5)*s*ui()}">${esc(p.c)}</text></g>`}).join('');
+  if(mode==='m'&&gm){
+    const tl=l=>l.map(q=>pol(q[0],q[1]));
+    $('gml').innerHTML=`<g class="L-tun"><circle cx="${C[0]}" cy="${C[1]}" r="1100" fill="var(--tun)" opacity=".08"/>${gm.tun.map(l=>`<polyline points="${pts(tl(l))}" fill="none" stroke="var(--tun)" stroke-width="${3*s}" stroke-dasharray="${10*s} ${6*s}"/>`).join('')}</g><g class="L-sh">${gm.sh.map(l=>`<polyline points="${pts(tl(l))}" fill="none" stroke="var(--orange)" stroke-width="${3.5*s}" stroke-dasharray="${2*s} ${6*s}" stroke-linecap="round"/>`).join('')}</g>`;
+  }else $('gml').innerHTML='';
+  drawRule();
+  const steps=[50,100,200,250,500,1000,2000];const m=steps.find(v=>v/s>=90)||2000;
+  $('scB').style.width=(m/s)+'px';$('scT').textContent=m>=1000?(m/1000)+' км':m+' м';
+}
+function drawRule(){
+  const s=k();
+  $('rl').innerHTML=rpts.length?`<polyline points="${pts(rpts)}" fill="none" stroke="var(--orange)" stroke-width="${3*s}"/>`+rpts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${5*s}" fill="var(--orange)"/>`).join(''):'';
+  const L=plen(rpts);
+  $('ruleOut').textContent=rpts.length<2?'0 м':`${fmt(L)} м по прямой · по улицам около ${fmt(L*1.25)} м: ${Math.max(1,Math.round(L*1.25/80))} мин в Дневном городе, ${Math.max(1,Math.round(L*1.25/60))} мин в Ночном`;
+}
+function setVB(){
+  const ar=map.clientHeight/Math.max(1,map.clientWidth);
+  vb.w=Math.min(W0*1.05,Math.max(500,vb.w));vb.h=vb.w*ar;
+  vb.x=Math.min(Math.max(vb.x,-vb.w*.1),W0-vb.w*.9);vb.y=Math.min(Math.max(vb.y,-vb.h*.1),H0-vb.h*.9);
+  map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);map.classList.toggle('zoomed',vb.w<W0*.99);drawTop();
+}
+function zoom(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const nw=Math.min(W0,Math.max(500,vb.w*f)),r=nw/vb.w;vb.x=cx-(cx-vb.x)*r;vb.y=cy-(cy-vb.y)*r;vb.w=nw;setVB()}
+function reset(){const fw=map.clientWidth||900,fh=map.clientHeight||800;vb.w=Math.max(W0,H0*fw/fh);vb.h=vb.w*fh/fw;vb.x=(W0-vb.w)/2;vb.y=(H0-vb.h)/2;map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);map.classList.remove('zoomed');drawTop()}
+$('zIn').onclick=()=>zoom(1/1.6);$('zOut').onclick=()=>zoom(1.6);$('zRe').onclick=reset;
+function svgPt(e){const pt=map.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const r=pt.matrixTransform(map.getScreenCTM().inverse());return[Math.round(r.x),Math.round(r.y)]}
+map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const q=svgPt(e);zoom(e.deltaY>0?1.2:1/1.2,q[0],q[1])},{passive:false});
+let drag=null;
+map.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false,id:e.pointerId}});
+map.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)>5){if(vb.w>=W0*.99)return;drag.moved=true;map.setPointerCapture(drag.id);map.classList.add('drag')}
+  if(drag.moved){const s=k();vb.x=drag.vx-dx*s;vb.y=drag.vy-dy*s;map.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}});
+map.addEventListener('pointerup',e=>{if(!drag)return;const was=drag.moved;drag=null;map.classList.remove('drag');if(was){setVB();return}
+  const t=e.target.closest&&e.target.closest('[data-id]');
+  if(ruling){const p=t?by(t.dataset.id):null;rpts.push(p?p.xy:svgPt(e));drawRule();return}
+  if(t)show(t.dataset.id)});
+map.addEventListener('pointercancel',()=>{drag=null;map.classList.remove('drag')});
+mk.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const t=e.target.closest('[data-id]');if(t)show(t.dataset.id)}});
+$('ruler').onclick=()=>{ruling=!ruling;$('ruler').setAttribute('aria-pressed',ruling);$('rule').hidden=!ruling;map.classList.toggle('ruling',ruling);if(!ruling){rpts=[];drawRule()}};
+$('ruleUndo').onclick=()=>{rpts.pop();drawRule()};$('ruleClr').onclick=()=>{rpts=[];drawRule()};
+for(const b of document.querySelectorAll('#layers .chip[data-l]'))b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);map.classList.toggle('no-'+b.dataset.l,!on)};
+
+/* card, index, tables */
+const SUB={g:'Режим Гусей: места, которые нужны партии в Ночном городе и за стеной, и общие для всех приметы города.',p:'Режим Пятёрки: места Дневного города, двора и посольств, и общие для всех приметы города.',m:'Режим Мастера: всё, что видят обе партии, заметки Мастера, тайные места и схема катакомб.'};
+function show(id){
+  const p=by(id);if(!p)return;
+  if(!all().includes(p)&&!(mode==='m'&&gm))return;
+  cur=id;const note=mode==='m'&&gm?gm.notes[id]:null;
+  const links=(p.l||[]).map(by).filter(q=>q&&all().some(a=>a.id===q.id));
+  let body='';
+  if(mode==='m'){if(p.g)body+=`<h3>Видят Гуси</h3><p>${esc(p.g)}</p>`;if(p.p)body+=`<h3>Видит Пятёрка</h3><p>${esc(p.p)}</p>`;if(!p.g&&!p.p)body+=`<h3>Игроки</h3><p>Этого места нет на картах игроков.</p>`}
+  else body=`<h3>Что известно</h3><p>${esc(p[mode])}</p>`;
+  card.innerHTML=`${p.c&&!p.post?`<span class="code">${esc(p.c)}</span>`:''}<h2>${esc(p.n)}</h2><p class="dist">${esc(G[p.d])}</p>${body}`
+   +(note?`<h3>Для Мастера</h3><p class="gm">${esc(note)}</p>`:'')
+   +(links.length?`<h3>Рядом и связано</h3><div class="links">${links.map(q=>`<button data-id="${q.id}">${esc((q.c&&!q.post?q.c+' ':'')+q.n)}</button>`).join('')}</div>`:'');
+  for(const m of mk.children)m.classList.toggle('on',m.dataset.id===id);
+  for(const b of idx.querySelectorAll('button'))b.setAttribute('aria-current',b.dataset.id===id);
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+function drawIdx(){
+  idx.innerHTML=Object.keys(G).map(g=>{const l=all().filter(p=>p.d===g);return l.length?`<div style="--c:${GC[g]}"><h3>${G[g]}</h3><ul>${l.map(p=>`<li><button data-id="${p.id}"><b>${esc(p.post?'№'+p.c:p.c||'▣')}</b><span>${esc(p.n)}</span></button></li>`).join('')}</ul></div>`:''}).join('');
+}
+function drawTables(){
+  let tot=0,ta=0;
+  $('dT').tBodies[0].innerHTML=Object.entries(D).map(([key,d])=>{const ha=AREAS[key]||0;tot+=d.pop;ta+=ha;return `<tr><td><i style="background:${d.c}"></i>${esc(d.n)}</td><td class="n">${fmt(ha)} га</td><td class="n">≈ ${fmt(d.pop)}</td><td class="n">${fmt(d.pop/ha)}</td></tr>`}).join('')
+   +`<tr><th>Весь город</th><th class="n">${fmt(ta)} га</th><th class="n">≈ ${fmt(tot)}</th><th class="n">${fmt(tot/ta)}</th></tr>`;
+  const rs=ROUTES.filter(r=>mode==='m'||r.m.includes(mode)).concat(mode==='m'&&gm?gm.routes.map(r=>({n:r.n,s:r.s,p:r.p.map(q=>pol(q[0],q[1])),gm:1})):[]);
+  $('rT').tBodies[0].innerHTML=rs.map(r=>{const L=plen(r.p);return `<tr><td>${esc(r.n)}${r.gm?' <em>(Мастер)</em>':''}</td><td class="n">${fmt(Math.round(L/10)*10)}</td><td class="n">${Math.max(1,Math.round(L/r.s))} мин</td></tr>`}).join('');
+}
+function pick(e){const t=e.target.closest('[data-id]');if(t){show(t.dataset.id);if(t.closest('#idx')&&innerWidth<=900)card.scrollIntoView({behavior:'smooth',block:'start'})}}
+idx.addEventListener('click',pick);card.addEventListener('click',pick);
+
+/* master tab: notes encrypted with the password (PBKDF2 + AES-GCM) */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.trim().toUpperCase().replace(/Ё/g,'Е');
+async function unlock(pw){
+  const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(norm(pw)),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(BLOB.s),iterations:BLOB.i,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(BLOB.v)},key,b64(BLOB.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function setMode(m){
+  mode=m;for(const[b,v]of[['tG','g'],['tP','p'],['tM','m']])$(b).setAttribute('aria-selected',v===m);
+  document.body.classList.toggle('m',m==='m'&&!!gm);
+  $('lock').hidden=!(m==='m'&&!gm);
+  $('sub').textContent=SUB[m];
+  try{localStorage.setItem('hf-mode',m==='m'?'g':m)}catch(e){}
+  if(!all().some(p=>p.id===cur))cur='r1';
+  drawIdx();drawTables();drawTop();
+  if(m==='m'&&!gm){card.innerHTML='';setTimeout(()=>$('pw').focus(),0)}else show(cur);
+}
+$('tG').onclick=()=>setMode('g');$('tP').onclick=()=>setMode('p');$('tM').onclick=()=>setMode('m');
+$('pwF').onsubmit=async e=>{
+  e.preventDefault();$('pwE').textContent='Проверяю…';
+  try{gm=await unlock($('pw').value);$('pwE').textContent='';$('pw').value='';setMode('m')}
+  catch(x){$('pwE').textContent=window.crypto&&crypto.subtle?'Пароль не подошёл.':'Этот браузер не умеет расшифровывать: откройте карту в обычном браузере.'}
+};
+let m0='g';try{m0=localStorage.getItem('hf-mode')||'g'}catch(e){}
+const h0=location.hash.slice(1);if(P.some(p=>p.id===h0))cur=h0;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(by(h))show(h)});
+const ro=new ResizeObserver(()=>{if(vb.w>=W0*.99)reset();else setVB()});ro.observe(map);
+setMode(m0==='p'?'p':'g');reset();
+}
+</script>
+</body>
+</html>
